@@ -1,7 +1,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const main = $('main');
-const iconPaths = { search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v13"/>', arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>', pen:'<path d="m4 20 1-6L16 3l5 5L10 19zM13 6l5 5"/>', stack:'<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>', check:'<path d="m5 12 4 4 10-10"/>', flag:'<path d="M5 21V4m0 1c6-5 8 5 15 0v10c-6 5-9-5-15 0"/>' };
+const iconPaths = {
+  refresh:'<path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v13"/>', arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>', pen:'<path d="m4 20 1-6L16 3l5 5L10 19zM13 6l5 5"/>', stack:'<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>', check:'<path d="m5 12 4 4 10-10"/>', flag:'<path d="M5 21V4m0 1c6-5 8 5 15 0v10c-6 5-9-5-15 0"/>' };
 function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+iconPaths[k]+'</svg>'}
 $('#search').innerHTML=icon('search')+'<span>搜索</span>';
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -78,15 +80,48 @@ function openingSample() {
       <details><summary>叶玉麟译文</summary><p>${esc(translation)}</p></details>
     </div>
     <div class="sample-actions">
-      <button type="button" class="sample-next" aria-label="换一组卷首试读"><span aria-hidden="true">↻</span> 换一组</button>
+      <button type="button" class="sample-next" aria-label="换一组卷首试读">${icon('refresh')} 换一组</button>
       <a class="text-link" href="${href}">读这一段 ${icon('arrow')}</a>
     </div>
   </section>`;
 }
-function home(){return `<section class="hero"><div class="hero-art"></div><div class="hero-caption" aria-hidden="true">山川形势图<span>示意</span></div><div class="hero-copy"><div class="eyebrow"><i></i> 经典研读系列 <b>/</b> 卷一</div><h1><img class="hero-wordmark" src="art/title-weibei-c-traditional.svg" alt="孫子兵法"><span class="title-seal">十三篇</span></h1><p class="hero-intro"><span><img src="art/intro-weibei-a-1.svg" width="12385" height="1000" style="width:12.385em" alt="两千余年，战场几经变迁。"></span><span><img src="art/intro-weibei-a-2.svg" width="14455" height="1000" style="width:14.455em" alt="人仍须面对胜负未定时的判断。"></span></p><div class="actions"><a class="button primary" href="${resumeLink()}">${icon('book')} ${resumeLabel()} ${icon('arrow')}</a><a class="text-link" href="#map">看全书脉络 ${icon('arrow')}</a></div></div><div class="hero-folio">图录 · 〇一</div></section>
-${openingSample()}
-<section>${section('CHAPTER SELECTION','篇章研读','<a class="text-link" href="#catalog">查看全部十三篇 '+icon('arrow')+'</a>')}${cards([0,1,2])}</section>
-<div class="method"><div class="method-title"><span class="eyebrow">READING GUIDE</span><strong>怎样读</strong></div>${[['book','读原文','通读一段，把握上下文'],['stack','对照叶译','逐句对照，看清句意'],['search','查注解','点开字词，参看古注']].map((d,i)=>'<div class="method-step"><div class="method-ico">'+icon(d[0])+'</div><div><strong><small>0'+(i+1)+'</small>'+d[1]+'</strong><p>'+d[2]+'</p></div></div>').join('')}<div class="method-intro"><strong>孙子十三篇，逐句读。</strong><p>从原文读起，遇到难句可对照叶玉麟的白话译文，也可以点开字词，细看曹操、杜牧的注文。</p></div></div>`}
+function home() {
+  return `<section class="hero" aria-labelledby="book-title">
+    <sunzi-landscape>
+      <div class="hero-art" role="img" aria-label="山川形势图，行军示意">
+        <div class="painting">
+          <canvas class="river" width="1536" height="520"></canvas>
+          <div class="valley"><i></i><i></i><i></i></div>
+          <canvas class="banner-flag" width="126" height="78"></canvas>
+          <canvas class="banner-flag" width="208" height="129"></canvas>
+        </div>
+      </div>
+      <button type="button" class="landscape-toggle" hidden aria-label="暂停山水动效">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path class="pause-mark" d="M4 2.5H6.7V13.5H4ZM9.3 2.5H12V13.5H9.3Z"/>
+          <path class="play-mark" d="M4 2L14 8L4 14Z"/>
+        </svg>
+      </button>
+    </sunzi-landscape>
+    <div class="wrap hero-copy">
+      <div class="eyebrow"><i></i> 经典研读系列 <b>/</b> 卷一</div>
+      <h1 id="book-title"><img class="hero-wordmark" src="art/title-weibei-c-traditional.svg" alt="孫子兵法"><span class="title-seal">十三篇</span></h1>
+      <p class="hero-intro">
+        <span><img src="art/intro-weibei-a-1.svg" width="12385" height="1000" alt="两千余年，战场几经变迁。"></span>
+        <span><img src="art/intro-weibei-a-2.svg" width="14455" height="1000" alt="人仍须面对胜负未定时的判断。"></span>
+      </p>
+      <div class="actions">
+        <a class="button primary" href="${resumeLink()}">${icon('book')} ${resumeLabel()} ${icon('arrow')}</a>
+        <a class="text-link" href="#map">看全书脉络 ${icon('arrow')}</a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap home-body">
+    ${openingSample()}
+    <section>${section('CHAPTER SELECTION','篇章研读','<a class="text-link" href="#catalog">查看全部十三篇 '+icon('arrow')+'</a>')}${cards([0,1,2])}</section>
+    <div class="method"><div class="method-title"><span class="eyebrow">READING GUIDE</span><strong>怎样读</strong></div>${[['book','读原文','通读一段，把握上下文'],['stack','对照叶译','逐句对照，看清句意'],['search','查注解','点开字词，参看古注']].map((d,i)=>'<div class="method-step"><div class="method-ico">'+icon(d[0])+'</div><div><strong><small>0'+(i+1)+'</small>'+d[1]+'</strong><p>'+d[2]+'</p></div></div>').join('')}<div class="method-intro"><strong>孙子十三篇，逐句读。</strong><p>从原文读起，遇到难句可对照叶玉麟的白话译文，也可以点开字词，细看曹操、杜牧的注文。</p></div></div>
+  </div>`;
+}
 function catalog() {
   const choices = groups.map((name, group) => `
     <button class="stage-choice" data-filter="${group}" aria-pressed="false">
@@ -110,7 +145,10 @@ const chapterArtDescriptions = [
 function readingFrontispiece(i) {
   const group = groupOf(i);
   return `<div class="chapter-opening" style="--chapter-art:url('art/chapter-ink/${i===4?'05-natural.png':num(i)+'.webp'}')">
-    <div><div class="eyebrow">CHAPTER ${num(i)} <b>/</b> ${groups[group]}</div>
+    <div class="chapter-folio" aria-hidden="true">
+      <span>孫子兵法</span><b>第${numerals[i]}篇</b>
+    </div>
+    <div class="chapter-heading"><div class="eyebrow"><i></i>${groups[group]}</div>
       <h1>${chapterWordmark(i,"b")}</h1><p class="read-q">${lessons[i][1]}</p>
     </div>
   </div>
